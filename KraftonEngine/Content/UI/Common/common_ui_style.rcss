@@ -291,7 +291,8 @@
 }
 
 .ui_hud_mission_text,
-.ui_hud_mission_progress_text {
+.ui_hud_mission_progress_text,
+.ui_hud_mission_reward_text {
     font-family: Galmuri;
     font-weight: bold;
     font-effect: shadow(2px 2px #000000aa);
@@ -305,8 +306,14 @@
 
 .ui_hud_mission_progress_text {
     color: #d7faff;
-    font-size: 19px;
-    line-height: 22px;
+    font-size: 21px;
+    line-height: 24px;
+}
+
+.ui_hud_mission_reward_text {
+    color: #6cf0ff;            /* 보상 강조용 밝은 시안 */
+    font-size: 24px;
+    line-height: 26px;
 }
 
 .ui_hud_mission_reference_image {

@@ -129,15 +129,24 @@ body {
 #hud_mission_text {
     position: absolute;
     left: 40px;
-    top: 64px;
+    top: 58px;
     width: 170px;
-    height: 42px;
+    height: 26px;
 
+}
+
+#hud_mission_reward_text {
+    position: absolute;
+    left: 0px;
+    bottom: -38px;
+    width: 226px;          /* 우측 참조 사진(left edge ≈ 226px) 제외한 영역에서 중앙 */
+    height: 26px;
+    text-align: center;
 }
 
 #hud_mission_reference_image {
     position: absolute;
-    right: 50px;
+    right: 34px;
     top: 58px;
     border: 2px #25c8ff;
 }
@@ -145,9 +154,9 @@ body {
 #hud_mission_progress_text {
     position: absolute;
     left: 40px;
-    bottom: -30px;
-    width: 250px;
-    height: 22px;
+    top: 97px;
+    width: 175px;
+    height: 24px;
 
 }
 

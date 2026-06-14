@@ -61,9 +61,10 @@
 
         <div id="hud_mission_container" class="ui_hud_mission_frame">
             <img id="hud_mission_bg" class="ui_hud_mission_background" src="../../Sprite/play_hud_misson.png" />
-            <div id="hud_mission_text" class="ui_hud_mission_text">빨간 배관공 3체 수거</div>
+            <div id="hud_mission_text" class="ui_hud_mission_text">빨간 배관공</div>
             <img id="hud_mission_reference_image" class="ui_hud_mission_reference_image" src="../../Sprite/Ragdoll_Image/ragdoll_sample.png" />
-            <div id="hud_mission_progress_text" class="ui_hud_mission_progress_text">목표 3 / 현재 0</div>
+            <div id="hud_mission_reward_text" class="ui_hud_mission_reward_text">+0</div>
+            <div id="hud_mission_progress_text" class="ui_hud_mission_progress_text">(목표 3 / 현재 0)</div>
         </div>
 
         <div id="hud_server_load_container">

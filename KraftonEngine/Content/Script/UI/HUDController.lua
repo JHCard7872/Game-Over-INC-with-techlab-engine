@@ -159,8 +159,10 @@ local state = {
         target = "",
         need = 0,
         got = 0,
+        reward = 0,
         text = "",
-        progressText = "목표 0 / 현재 0",
+        progressText = "(목표 0 / 현재 0)",
+        rewardText = "+0",
         imagePath = "../../Sprite/Ragdoll_Image/ragdoll_sample.png",
     },
     targetState = nil,
@@ -285,23 +287,24 @@ local function resolve_ragdoll_image_path(target_id, fallback_path)
 end
 
 local function format_mission_text(target_id, need, text)
-    local raw = tostring(text or "")
-    if raw ~= "" then
-        return raw
-    end
-
+    -- 미션 제목엔 래그돌 이름만 표시한다(2줄→1줄, 공간 확보). 수량은 진행 텍스트가 담당.
     local catalog_entry = target_id ~= nil and RagdollData[target_id] or nil
     if catalog_entry ~= nil and catalog_entry.displayName ~= nil then
-        return string.format("%s %d체 수거", catalog_entry.displayName, math.max(0, round_to_int(need or 0)))
+        return tostring(catalog_entry.displayName)
     end
 
-    return ""
+    return tostring(text or "")
 end
 
 local function format_mission_progress_text(need, got)
     local target_count = math.max(0, round_to_int(need or 0))
     local current_count = math.max(0, round_to_int(got or 0))
-    return string.format("목표 %d / 현재 %d", target_count, current_count)
+    return string.format("(목표 %d / 현재 %d)", target_count, current_count)
+end
+
+local function format_mission_reward_text(reward)
+    local points = math.max(0, round_to_int(reward or 0))
+    return string.format("+%d", points)
 end
 
 local function resolve_mission_image_path(target_id, fallback_path)
@@ -923,6 +926,7 @@ local function apply_mission_info()
     set_display("hud_mission_container", state.mission.active)
     widget:SetText("hud_mission_text", state.mission.text)
     widget:SetText("hud_mission_progress_text", state.mission.progressText)
+    widget:SetText("hud_mission_reward_text", state.mission.rewardText)
     widget:SetAttribute("hud_mission_reference_image", "src", state.mission.imagePath)
 end
 
@@ -1237,6 +1241,7 @@ function M.SetMissionState(mission_info)
     local target_id = tostring(mission_info.target or "")
     local need = math.max(0, round_to_int(mission_info.need or 0))
     local got = math.max(0, round_to_int(mission_info.got or 0))
+    local reward = math.max(0, round_to_int(mission_info.reward or 0))
     local active = mission_info.active == true
     local fallback_image = "../../Sprite/Ragdoll_Image/ragdoll_sample.png"
 
@@ -1244,8 +1249,10 @@ function M.SetMissionState(mission_info)
     state.mission.target = target_id
     state.mission.need = need
     state.mission.got = got
+    state.mission.reward = reward
     state.mission.text = format_mission_text(target_id, need, mission_info.text)
     state.mission.progressText = format_mission_progress_text(need, got)
+    state.mission.rewardText = format_mission_reward_text(reward)
     state.mission.imagePath = resolve_mission_image_path(target_id, fallback_image) or fallback_image
 
     -- 새 긴급요청(request)이 발급되면 — seq는 실제 발급 때만 증가한다 — NEW REQUEST 팝업을 띄운다.
