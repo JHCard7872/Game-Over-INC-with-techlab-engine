@@ -56,8 +56,12 @@ local POPUP_EVENT_DEFINITIONS = {
         imagePath = "../../Sprite/play_hud_popup_id_card_found.png",
         soundKey = "sfx_popup_info",
     },
-    ["MISSION COMPLETE"] = {
-        imagePath = "../../Sprite/play_hud_popup_mission_complete.png",
+    ["NEW REQUEST"] = {
+        imagePath = "../../Sprite/play_hud_popup_new_request.png",
+        soundKey = "sfx_popup_info",
+    },
+    ["REQUEST COMPLETE"] = {
+        imagePath = "../../Sprite/play_hud_popup_request_complete.png",
         soundKey = "sfx_popup_info",
     },
     ["PORTAL OPEN"] = {
@@ -98,6 +102,7 @@ local popup_queue = {}
 local popup_routine = nil
 local popup_event_clock = 0.0
 local last_revive_popup_push_time = nil
+local last_request_seq = 0   -- 마지막으로 NEW REQUEST 팝업을 띄운 미션 발급 시퀀스(Session.mission.seq)
 local popup_state = {
     visible = false,
     imagePath = "../../Sprite/play_hud_popup_collected.png",
@@ -1085,6 +1090,7 @@ function M.Destroy()
     crosshair_applied = {}
     popup_event_clock = 0.0
     last_revive_popup_push_time = nil
+    last_request_seq = 0
     reset_server_load_visual()
     reset_popup_queue()
     start_countdown_state.active = false
@@ -1241,6 +1247,13 @@ function M.SetMissionState(mission_info)
     state.mission.text = format_mission_text(target_id, need, mission_info.text)
     state.mission.progressText = format_mission_progress_text(need, got)
     state.mission.imagePath = resolve_mission_image_path(target_id, fallback_image) or fallback_image
+
+    -- 새 긴급요청(request)이 발급되면 — seq는 실제 발급 때만 증가한다 — NEW REQUEST 팝업을 띄운다.
+    local mission_seq = math.max(0, round_to_int(mission_info.seq or 0))
+    if active and mission_seq ~= last_request_seq then
+        M.QueuePopup("NEW REQUEST")
+    end
+    last_request_seq = mission_seq
 
     M.Refresh()
 end

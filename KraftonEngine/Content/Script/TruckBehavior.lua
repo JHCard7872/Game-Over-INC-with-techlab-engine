@@ -70,7 +70,7 @@ function OnOverlap(other_actor, overlapped_component, other_comp)
     HUD.QueuePopup("COLLECTED")
     local mission_completed = MissionMgr.NotifyRecovered(other_actor)   -- 태그를 읽으므로 Destroy 전에 호출
     if mission_completed then
-        HUD.QueuePopup("MISSION COMPLETE")
+        HUD.QueuePopup("REQUEST COMPLETE")
     end
     AudioManager.Play("sfx_collect", UserSettings.GetSfxVolumeScalar())
     local D = require("Data/TruckData")       -- Tick과 동일하게 핫리로드 반영

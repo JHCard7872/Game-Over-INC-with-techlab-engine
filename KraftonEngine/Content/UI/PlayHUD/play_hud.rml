@@ -197,7 +197,8 @@
                     <option value="COLLECTED" selected="selected">COLLECTED</option>
                     <option value="DANGER">DANGER</option>
                     <option value="HURRY UP">HURRY UP</option>
-                    <option value="MISSION COMPLETE">MISSION COMPLETE</option>
+                    <option value="NEW REQUEST">NEW REQUEST</option>
+                    <option value="REQUEST COMPLETE">REQUEST COMPLETE</option>
                     <option value="PORTAL OPEN">PORTAL OPEN</option>
                     <option value="REVIVED">REVIVED</option>
                     <option value="TIME LOW">TIME LOW</option>

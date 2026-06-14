@@ -43,7 +43,7 @@ function OnOverlap(other_actor, overlapped_component, other_comp)
     -- 미션 대상 타입이면 NotifyRecovered가 카운트한다(아니면 기본 점수만). Destroy 전 호출(타입 태그 읽음).
     local mission_completed = MissionMgr.NotifyRecovered(other_actor)
     if mission_completed then
-        HUD.QueuePopup("MISSION COMPLETE")
+        HUD.QueuePopup("REQUEST COMPLETE")
     else
         HUD.QueuePopup("COLLECTED")
     end
