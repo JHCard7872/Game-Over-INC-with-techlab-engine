@@ -335,11 +335,12 @@ local function run_cutscene()
 
     -- 스토리 모달 1: 세계관 소개
     for _, text in ipairs({
-        "캐릭터들은 게임에서 쓰러지면 어디로 갈까?",
-        "천국? 지옥?<br/>세이브 포인트?",
-        "아니다.<br/>대부분은 그냥… 처리 대기 상태가 된다.",
-        "사망, 버그, 튕김, 방치로 발생한 래그돌들.",
-        "그걸 처리하는 회사가 바로,<br/>게임오버 주식회사다.",
+        "게임오버되면,<br/>사망한 캐릭터들은 어떻게 될까?",
+        "세이브 포인트에서 금방<br/>멀쩡하게 부활해버리지 않냐고?",
+        "아니다.<br/>사실 그건… 똑같이 생긴 다른 녀석이다.",
+        "죽은 캐릭터 본인은<br/>그 자리에 그대로 남는다.",
+        "다양한 이유로 발생한<br/>사망 캐릭터, 즉 래그돌.",
+        "그걸 회수하고 처리하는 회사가 바로,<br/>게임오버 주식회사다.",
     }) do
         show_story_modal(text, "다음으로")
         WaitUntil(function() return modal_confirmed end)
@@ -373,27 +374,37 @@ local function run_cutscene()
     WaitUntil(function() return name_confirmed end)
 
     for _, text in ipairs({
-        "부서는 래그돌 회수 센터.",
-        "힘들다는 소문은 좀 들었다.",
-        "야근이 많고, 서버가 자주 터지고,<br/>가끔 직원도 튕긴다던데…",
+        "내가 배정받은 곳은<br/>래그돌 회수 센터.",
+        "업무는 간단하다.",
+        "처리 대기 중인 캐릭터들을 회수해서<br/>수거함에 넣으면 된다.",
+        "물론 힘들다는 소문은 좀 들었다.",
+        "무거운 래그돌들도 많고,",
+        "가끔은 아직 멀쩡한 캐릭터가<br/>잘못 이송돼서 뛰어다니기도 한다는데...",
+        "매뉴얼에 따르면,<br/>그럴 땐 레이저건으로 제압해서",
+        "얌전한 래그돌 상태로<br/>만들어야 한다고 한다.",
+        "...",
+        "잠깐.<br/>회수 업무라며?",
+        "왜 공격 매뉴얼이 있는 건데?",
+        "아무튼, 매뉴얼대로만 하면<br/>괜찮겠지.",
     }) do
         show_story_modal(text, "다음으로")
         WaitUntil(function() return modal_confirmed end)
     end
     QuestionPopup.Destroy()
 
-    -- 10. "뭐, 첫날부터 큰일이야 있겠어?" + "첫 출근 업무 개시" 버튼 (주인공 소개 마지막 대사)
+    -- 10. 첫 출근 업무 개시
     modal_confirmed = false
     QuestionPopup.ShowNotice({
         zOrder = MODAL_Z_ORDER,
         title = "",
-        message = "뭐, 첫날부터 큰일이야 있겠어?",
+        message = "설마 첫날부터<br/>큰일이야 있겠어?",
         buttonText = "첫 업무 개시",
         showCursor = true,
         onConfirm = function()
             modal_confirmed = true
         end,
     })
+
     WaitUntil(function() return modal_confirmed end)
     QuestionPopup.Destroy()
 
