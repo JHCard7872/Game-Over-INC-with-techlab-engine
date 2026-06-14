@@ -11,7 +11,13 @@
 
 return {
     minCount        = 3,    -- 미션 후보가 되는 최소 보유 수 = 기본 목표 수      -- 임시 밸런스
-    rewardPerBody   = 300,  -- 미션 달성 보너스 = 목표 수 × 이 값 (need × 300)  -- 임시 밸런스
     reissueInterval = 1.0,  -- 미션이 비었을 때 재발급을 시도하는 주기(초). 활성 중엔 시도 안 함
     firstIssueDelay = 5.0,  -- 게임플레이 시작(GO) 후 첫 미션 발급까지의 지연(초)  -- 임시 밸런스
+
+    -- 긴급요청(미션) 보상: [rewardMin, rewardMax]를 rewardStep 단위로 끊은 단계 중 하나를
+    -- 랜덤 지급한다. 요구 래그돌 수(need)가 많을수록 고득점이 나올 확률이 올라간다
+    -- (추첨 로직은 MissionManager.rollReward 참고).  -- 임시 밸런스
+    rewardMin       = 300,
+    rewardMax       = 1000,
+    rewardStep      = 100,
 }

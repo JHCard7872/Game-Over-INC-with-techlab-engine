@@ -11,7 +11,8 @@
 --            2순위 — 충족 타입이 없으면 최다 보유 타입, 목표 = 그 보유 수
 --            한 마리도 없으면 발급 보류(nil) — 다음 수거 때 재시도.
 --            즉 판 시작 직후 스폰 전이면 미션 없이 시작하고, 첫 수거에서 발급된다.
---            달성 시 보상 = 목표 수 × MissionData.rewardPerBody — AddBonus로 지급되어
+--            달성 시 보상 = 발급 시점에 추첨한 current.reward(300~1000, 100단위 랜덤) —
+--            요구 수가 많을수록 고득점 확률↑(rollReward 참고). AddBonus로 지급되어
 --            결과 화면의 "긴급 요청 처리 실적"(result.urgentScore)으로 집계. 즉시 재발급.
 --            집계(countAlive)와 진행 판정 모두 타입 태그 기반 —
 --            태그는 스폰 시 GOIncRagdollSpawnManager가 단다 (없으면 미션이 영영 보류됨).
@@ -34,9 +35,24 @@ local function publish()
         target = current ~= nil and current.target or "",
         need   = current ~= nil and current.need or 0,
         got    = current ~= nil and current.got or 0,
+        reward = current ~= nil and current.reward or 0,
         text   = current ~= nil and current.text or "",
         seq    = seq,
     }
+end
+
+-- 긴급요청 보상 추첨: [rewardMin, rewardMax]를 rewardStep 단위로 끊은 단계 중 하나를 고른다.
+-- need(요구 래그돌 수)이 많을수록 추첨을 여러 번 해 그 최댓값을 취하므로, 큰 미션일수록
+-- 분포가 위로 쏠려 고득점이 나올 확률이 올라간다.
+local function rollReward(need)
+    local levels = math.floor((Mission.rewardMax - Mission.rewardMin) / Mission.rewardStep) + 1
+    local rolls  = math.max(1, math.floor(need) - 1)   -- need↑ ⇒ 추첨 횟수↑ ⇒ 고득점 확률↑
+    local best = 1
+    for _ = 1, rolls do
+        local r = math.random(levels)   -- 1..levels 균등
+        if r > best then best = r end
+    end
+    return Mission.rewardMin + (best - 1) * Mission.rewardStep
 end
 
 -- 살아있는 래그돌을 타입별로 집계 (스폰 매니저가 단 타입 태그 기준)
@@ -101,6 +117,7 @@ function M.IssueNext()
         target = target,
         need   = need,
         got    = 0,
+        reward = rollReward(need),   -- 발급 시점에 보상 확정(300~1000, need 클수록 고득점 확률↑)
         text   = string.format("%s %d체 수거", Ragdolls[target].displayName, need),
     }
     publish()
@@ -118,7 +135,7 @@ function M.NotifyRecovered(actor)
 
     current.got = current.got + 1
     if current.got >= current.need then
-        ScoreMgr.AddBonus(current.need * Mission.rewardPerBody)
+        ScoreMgr.AddBonus(current.reward)
         -- TODO: 미션 달성 사운드 키가 AudioData에 추가되면 여기서 재생
         current = nil   -- 클리어 — 즉시 재발급하지 않고 1초 주기 타이머에 맡긴다
         publish()
