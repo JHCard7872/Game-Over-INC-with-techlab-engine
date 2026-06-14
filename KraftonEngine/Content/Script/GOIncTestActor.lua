@@ -100,6 +100,10 @@ local grabbed_last_target_world = nil
 local grabbed_target_velocity = nil
 local beamed_ragdoll_actor = nil
 local id_card_remove_entries = {}
+-- 진행 중인 카드 제거 타이머를 actor 이름(안정적 식별자)으로 가드한다.
+-- 레이저 히트마다 hit.HitActor가 새 userdata 래퍼를 만들어 id_card_remove_entries[actor]
+-- 가드가 매 프레임 통과해 버리므로, 이름 기준 가드로 카드 1장당 타이머·팝업을 1회로 고정한다.
+local id_card_active_names = {}
 local grab_fixed_ray = { start = nil, direction = nil, catalog_mass = nil, is_static_mesh = false }   -- PostCameraTick이 조준 레이를 캐시, FixedTick(물리 스텝)이 소비
 
 local RAGDOLL_TAG = "Ragdoll"
@@ -1672,6 +1676,14 @@ local function begin_id_card_remove_timer(actor, hit_component)
         return
     end
 
+    -- hit.HitActor는 히트마다 새 userdata라 위 actor 키 가드가 매 프레임 통과한다.
+    -- 안정적인 actor 이름으로 한 번 더 막아, 같은 카드를 계속 조준해도 타이머·팝업이
+    -- 카드당 1회만 생성되게 한다(팝업 무한 반복 방지).
+    local actor_name = get_id_card_actor_name(actor)
+    if actor_name ~= "" and id_card_active_names[actor_name] then
+        return
+    end
+
     local start_scale = actor.Scale
     if start_scale == nil then
         start_scale = vec(1.0, 1.0, 1.0)
@@ -1681,11 +1693,14 @@ local function begin_id_card_remove_timer(actor, hit_component)
 
     id_card_remove_entries[actor] = {
         actor = actor,
-        actor_name = get_id_card_actor_name(actor),
+        actor_name = actor_name,
         component = hit_component,
         elapsed = 0.0,
         start_scale = start_scale,
     }
+    if actor_name ~= "" then
+        id_card_active_names[actor_name] = true
+    end
 
     -- HUD에 "ID CARD FOUND" 팝업을 띄운다. entry가 새로 생성된 경우에만(이 함수는
     -- actor당 한 번만 진입) 호출되므로 카드 1장당 팝업도 1회만 발생한다.
@@ -1779,6 +1794,11 @@ local function update_id_card_removals(delta_time)
 
     for actor, entry in pairs(id_card_remove_entries) do
         if not is_actor_valid(actor) then
+            -- 습득 완료 전에 actor가 무효화된 경우엔 이름 가드를 풀어, 같은 이름의 카드가
+            -- 다시 생기면 재진입할 수 있게 한다(정상 습득·파괴 시엔 가드를 유지).
+            if entry.actor_name ~= nil and entry.actor_name ~= "" then
+                id_card_active_names[entry.actor_name] = nil
+            end
             id_card_remove_entries[actor] = nil
         else
             entry.elapsed = (entry.elapsed or 0.0) + dt
@@ -3072,6 +3092,14 @@ local function teleport_player_with_grab(delta)
         end
         if not moved and grabbed_body.MoveBy ~= nil then
             grabbed_body:MoveBy(delta)
+            -- 스태틱메시는 물리 바디만 setGlobalPose로 옮겨진다. 컴포넌트(렌더) 트랜스폼은
+            -- getActiveActors 동기화에만 의존하는데, 텔레포트 후 그랩 스프링 목표도 같은 delta로
+            -- 옮겨져 바디가 평형 상태라 거의 안 움직이면 active로 안 잡혀 옛 위치에 남는다.
+            -- (래그돌은 스켈레탈 컴포넌트가 매 틱 자체 동기화하므로 이 문제가 없다.)
+            -- 컴포넌트를 같은 delta로 직접 옮겨 렌더가 즉시 따라오게 한다.
+            if comp ~= nil and comp.Location ~= nil then
+                comp.Location = comp.Location + delta
+            end
         end
         if grabbed_body.SetLinearVelocity ~= nil then
             grabbed_body:SetLinearVelocity(Vector.Zero())
@@ -3109,6 +3137,9 @@ function BeginPlay()
     player_velocity = Vector.Zero()
     reset_collect_fire_sfx_timer()
     reset_footstep_sfx_timer()
+    -- 새 플레이 시작 시 ID 카드 제거 타이머·이름 가드 초기화(레벨 재시작 시 팝업이 다시 뜨도록)
+    id_card_remove_entries = {}
+    id_card_active_names = {}
     PortalTeleport.RegisterTeleport(teleport_player_with_grab) -- 포탈이 이 클로저로 플레이어+그랩 이동
 
     if root_body ~= nil then
