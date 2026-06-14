@@ -11,7 +11,7 @@ namespace
 {
 	// FBX 소스를 직접 로드한다 — FMeshManager::LoadStaticMesh는 .obj/.fbx 원본 경로를
 	// 받으면 런타임에 import하고 .statbin으로 캐시한다(.uasset 선임포트 불필요).
-	const FString BasketStaticMeshPath = "Content/Data/plastic-laundry-basket/source/PlasticWashingbasket.fbx";
+	const FString BasketStaticMeshPath = "Content/Data/Basket/BASKET 02.fbx";
 	const FString BasketMaterialPath   = "Content/Material/Auto/PlasticLaundryBasket.mat";
 
 	// 임포트 직후 바구니가 매우 작게 들어오는 편이라 기본 스케일을 크게 잡아둔다.
