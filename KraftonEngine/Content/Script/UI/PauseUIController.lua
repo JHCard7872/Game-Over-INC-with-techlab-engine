@@ -160,7 +160,7 @@ function M.Create(options)
         return nil
     end
 
-    set_text("pause_btn_continue_label", options.continueText or "Continue")
+    set_text("pause_btn_continue_label", options.continueText or "계속하기")
     set_text("pause_btn_title_label", options.titleText or "타이틀로 돌아가기")
     set_display("pause_action_buttons", false)
     hide_cursor_sprite()

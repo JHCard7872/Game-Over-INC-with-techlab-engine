@@ -14,7 +14,7 @@
             <button id="pause_btn_continue" class="pause_action_button ui_horizontal_button">
                 <img class="pause_action_button_img pause_action_btn_default ui_horizontal_button_image" src="../../Sprite/ui_button.png" />
                 <img class="pause_action_button_img pause_action_btn_hover ui_horizontal_button_image" src="../../Sprite/ui_button_hover.png" />
-                <div id="pause_btn_continue_label" class="pause_action_button_label ui_horizontal_button_text">Continue</div>
+                <div id="pause_btn_continue_label" class="pause_action_button_label ui_horizontal_button_text">계속하기</div>
             </button>
 
             <button id="pause_btn_title" class="pause_action_button ui_horizontal_button">

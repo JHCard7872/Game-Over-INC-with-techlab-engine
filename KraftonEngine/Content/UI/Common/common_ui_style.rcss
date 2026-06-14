@@ -156,6 +156,8 @@
     line-height: 48px;
     text-align: center;
     font-effect: shadow(2px 2px #000000aa);
+    /* 메시지에 넣은 \n을 줄바꿈으로 렌더(공백은 그대로 접고 긴 줄은 계속 워드랩) */
+    white-space: pre-line;
 }
 
 .ui_modal_button_text {

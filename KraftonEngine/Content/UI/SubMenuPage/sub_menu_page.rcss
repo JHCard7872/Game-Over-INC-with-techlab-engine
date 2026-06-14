@@ -463,8 +463,8 @@ body {
 }
 
 #controls_game_page_2 .controls_game_text {
-    top: 200px;
-    line-height: 90px;
+    top: 140px;
+    line-height: 110px;
 }
 
 #controls_game_pagination {
